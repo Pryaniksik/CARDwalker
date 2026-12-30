@@ -27,7 +27,9 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          name: CARDwalker ${{ github.ref_name }}
+          name: CARDwalker v0.1.0
+          tag_name: v0.1.0
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: |
             CARDwalker-Cardputer-Adv.bin
