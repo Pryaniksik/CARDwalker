@@ -1,26 +1,85 @@
-🚫 DO NOT READ ME (seriously, close this tab)
+# 🚫 DO NOT READ ME
+*Ты уже открыл. Поздно.*
 
+# 🐾 CARDwalker
+### Pocket ecosystem for the M5Stack Cardputer Adv
 
-🐾 CARDwalker — Pocket Ecosystem for M5Stack Cardputer Adv
+Карманная экосистема, вдохновлённая Pokéwalker: питомцы, инвентарь, мини-аркада и попытка подружить браузер с настоящим железом.
 
-⚠️ DISCLAIMER:
-This entire project (including the website, architecture, and even this text) is 100% vibe-coded with AI, stuck in eternal alpha, and unfinished. If something breaks — it's a feature, not a bug.
-CARDwalker is a fun hobby project inspired by the classic Pokéwalker, built specifically for the M5Stack Cardputer Adv (ESP32-S3) pocket computer.
+Проект создан одним человеком, парой ИИ и подозрительно большим количеством энтузиазма. Здесь нет дедлайнов — есть только следующий коммит.
 
-🛠 Current Status (What works & What's WIP)
+> **Статус:** работает, развивается, иногда делает вид, что так и задумано.
 
-• [x] Web Interface: Styled and deployed on Vercel.
-• [x] Local Storage: Pets, XP, and sparks live right in your browser's localStorage.
-• [ ] Cardputer Adv Firmware: Work in progress (step counting via the built-in BMI270 6-axis IMU).
-• [ ] Device Sync (USB WebSerial / Wi-Fi): Currently being duct-taped together.
+## Что здесь вообще происходит
 
-🧬 Tech Stack
+- **Питомцы** — небольшая коллекция виртуальных существ.
+- **Инвентарь** — предметы и локальные взаимодействия.
+- **Аркада** — мини-игра «Поймай искру».
+- **Профиль** — опыт, искры и прочая карманная статистика.
+- **Устройство** — интерфейс связи с M5Stack Cardputer Adv.
+- **USB Sync** — Web Serial API: браузер отправляет команду SYNC на скорости 115200 бод и ждёт JSON с полями `steps` и `sparks`.
 
-• Hardware: M5Stack Cardputer Adv (ESP32-S3 + BMI270 IMU)
-• Frontend: Pure HTML/CSS/JS (vibe-coded into a single index.html sheet)
-• Hosting: Vercel
-• Core Contributors: One human with an idea and a couple of LLMs
+## Железо
 
-🚀 Quick Start
+Основная цель — **M5Stack Cardputer Adv**:
+- ESP32-S3
+- встроенный 6-осевой IMU BMI270
+- USB Serial для обмена данными с веб-интерфейсом
 
-Just open the live demo on Vercel or download index.html and run it in any browser. Zero node_modules bloat.
+Сам сайт уже умеет отправлять команду синхронизации и разбирать ответ. Прошивка устройства должна реализовать соответствующий протокол. Магии пока не завезли.
+
+## Технологии
+
+| Часть | Что используется |
+|---|---|
+| Интерфейс | HTML, CSS, JavaScript |
+| Формат | Один самостоятельный `index.html` |
+| Хранение | localStorage браузера |
+| USB-связь | Web Serial API |
+| Платформа | M5Stack Cardputer Adv / ESP32-S3 |
+| Датчик движения | BMI270 |
+| Хостинг | Vercel |
+
+Никакого обязательного `node_modules`, сборки на 400 мегабайт и прочего промышленного колдовства.
+
+## Запуск
+
+1. Открой опубликованную версию CARDwalker в браузере.
+2. Или скачай `index.html` и открой локально.
+3. Для USB-синхронизации нужен поддерживаемый Chromium-браузер и защищённое соединение (HTTPS или localhost).
+4. Подключи совместимое устройство и выбери его Serial-порт.
+
+Обычный интерфейс работает локально. Данные профиля сохраняются в localStorage именно этого браузера и не синхронизируются между устройствами автоматически.
+
+## Протокол USB
+
+При подключении сайт открывает Serial-порт на скорости `115200` бод и отправляет:
+
+    SYNC
+
+Ожидаемый ответ — JSON с числовыми полями:
+
+    {"steps": 1200, "sparks": 60}
+
+Ответ желательно завершать переводом строки. Если устройство молчит, браузер подождёт и сообщит об ошибке. Он, конечно, не телепат.
+
+## Текущий статус
+
+- [x] Веб-интерфейс CARDwalker
+- [x] Разделы питомцев, инвентаря, аркады и устройства
+- [x] Локальное сохранение прогресса
+- [x] Подключение через Web Serial API
+- [x] Отправка команды SYNC и разбор JSON-ответа
+- [ ] Полноценная прошивка Cardputer Adv
+- [ ] Сбор данных BMI270 на устройстве
+- [ ] Полный цикл синхронизации реального прогресса
+
+## Важное мелким шрифтом
+
+Это хобби-проект в разработке, а не сертифицированный космический аппарат. Возможны баги, странности и внезапное желание переписать всё с нуля.
+
+Если что-то не работает — сообщи об этом через Issues. Если всё работает — не трогай. Вдруг спугнёшь.
+
+---
+
+**CARDwalker** · Made with curiosity, caffeine-free enthusiasm and AI assistance.
