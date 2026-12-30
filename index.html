@@ -26,10 +26,10 @@
   <button data-tab="games"><span class="ico">✳</span><span class="navtext">Аркада</span></button>
   <button data-tab="device"><span class="ico">⌘</span><span class="navtext">Устройство</span></button>
  </nav>
- <div class="sidebottom"><div class="tiny">LOCAL PROFILE / 001</div><p>Твой карманный мир. Прогресс сохраняется в этом браузере.</p></div>
+ <div class="sidebottom"><div class="tiny">CLOUD PROFILE</div><p id="accountHint">Войди, чтобы хранить прогресс в своём аккаунте.</p></div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="eyebrow">YOUR POCKET UNIVERSE / 001</div><h1 id="pageTitle">Добро пожаловать.</h1></div><div class="topright"><div class="chip">◷ <span id="clock">--:--</span> &nbsp; LOCAL TIME</div><div class="avatar" aria-label="Профиль">B1</div></div></header>
+<header class="top"><div><div class="eyebrow">YOUR POCKET UNIVERSE / 001</div><h1 id="pageTitle">Добро пожаловать.</h1></div><div class="topright"><div class="chip">◷ <span id="clock">--:--</span> &nbsp; LOCAL TIME</div><button class="btn ghost" id="accountButton" type="button">Войти</button></div></header>
 <section class="tab active" id="home">
  <div class="hero">
   <div class="heroCard"><div class="heroText"><div class="eyebrow">A SMALL WORLD, BIG ADVENTURES</div><h2>Твой мир.<br>Твои правила.</h2><p>Заботься о существах, собирай предметы и открывай маленькие приключения. CARDwalker растёт вместе с твоей коллекцией.</p><button class="btn" data-go="pets">Открыть коллекцию ↗</button></div></div>
@@ -60,7 +60,7 @@
  <div class="notice">Web Serial доступен в поддерживаемых Chromium-браузерах на защищённом соединении (HTTPS или localhost). При подключении выбери последовательный порт ESP32-S3. Прошивка должна принять строку SYNC и вернуть JSON, например {"steps":1200,"sparks":60}, желательно с переводом строки в конце.</div>
 </section>
 </main></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div><div id="authOverlay" class="auth-overlay" hidden><form id="authForm" class="auth-card"><div class="eyebrow">CARDWALKER ACCOUNT</div><h2>Твой личный кабинет</h2><p>Войди или создай аккаунт. Прогресс будет доступен на других устройствах.</p><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" required placeholder="you@example.com"><label for="authPassword">Пароль</label><input id="authPassword" type="password" minlength="6" required placeholder="Минимум 6 символов"><label for="authNickname">Никнейм (для регистрации)</label><input id="authNickname" type="text" maxlength="24" placeholder="Путешественник"><div class="auth-actions"><button class="btn" type="submit" id="loginButton">Войти</button><button class="btn ghost" type="button" id="signupButton">Создать аккаунт</button></div><button class="linkbtn" type="button" id="closeAuth">Закрыть</button><div id="authMessage" class="auth-message"></div></form></div><style>.auth-overlay{position:fixed;inset:0;z-index:50;background:#020603d9;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px}.auth-overlay[hidden]{display:none}.auth-card{width:min(440px,100%);background:#111a14;border:1px solid #3a5838;border-radius:20px;padding:24px}.auth-card h2{margin:8px 0}.auth-card p,.auth-card label{color:#a7b7a9;font-size:12px;line-height:1.6}.auth-card label{display:block;margin:13px 0 6px}.auth-card input{width:100%;box-sizing:border-box;background:#090e0b;border:1px solid #334537;border-radius:9px;color:#e8f1e8;padding:12px;font:inherit}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.auth-message{font-size:11px;color:#b8dba4;margin-top:10px}.search-panel{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.search-panel p{margin:0;color:var(--muted);font-size:11px}.search-timer{font:11px 'DM Mono';color:var(--green);margin-top:6px}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
 const defaults={
@@ -108,6 +108,96 @@ async function readJsonResponse(reader,timeoutMs=12000){const decoder=new TextDe
 async function syncDevice(){if(!serialPort||!serialPort.readable||!serialPort.writable){notify('Сначала подключи устройство.');return;}if(serialBusy)return;serialBusy=true;$('serialButton').disabled=true;$('syncAgain').disabled=true;try{serialWriter=serialPort.writable.getWriter();await serialWriter.write(new TextEncoder().encode('SYNC\n'));serialLog('[TX] SYNC');serialWriter.releaseLock();serialWriter=null;serialReader=serialPort.readable.getReader();const data=await readJsonResponse(serialReader);if(!data||!Number.isFinite(Number(data.steps))||!Number.isFinite(Number(data.sparks)))throw new Error('Неверный JSON. Ожидаются числовые поля steps и sparks.');$('deviceSteps').textContent=Number(data.steps).toLocaleString('ru-RU');$('deviceSparks').textContent=Number(data.sparks).toLocaleString('ru-RU');serialLog('[RX] '+JSON.stringify(data));addActivity('Синхронизация завершена',data.steps+' шагов · '+data.sparks+' искр','⌘');notify('Данные Cardputer получены.');}catch(err){serialLog('[ERROR] '+err.message);notify(err.message);}finally{if(serialReader){try{await serialReader.cancel();}catch(e){}try{serialReader.releaseLock();}catch(e){}serialReader=null;}if(serialWriter){try{serialWriter.releaseLock();}catch(e){}serialWriter=null;}serialBusy=false;$('serialButton').disabled=false;$('syncAgain').disabled=!serialPort;}}
 async function connectSerial(){if(!('serial' in navigator)){notify('Web Serial не поддерживается этим браузером. Открой сайт в Chrome или Edge.');serialLog('[ERROR] navigator.serial недоступен');return;}try{$('serialButton').disabled=true;serialLog('[SYSTEM] Запрос доступа к Serial-порту…');serialPort=await navigator.serial.requestPort();await serialPort.open({baudRate:115200});setSerialUI(true);serialLog('[SYSTEM] Порт открыт: 115200 бод');await syncDevice();}catch(err){serialLog('[ERROR] '+(err.message||String(err)));notify(err.name==='NotFoundError'?'Порт не выбран.':('Не удалось подключиться: '+err.message));if(serialPort&&!serialPort.readable){try{await serialPort.close();}catch(e){}serialPort=null;setSerialUI(false);}}finally{$('serialButton').disabled=false;}}
 async function disconnectSerial(){if(!serialPort)return;try{if(serialReader){await serialReader.cancel();serialReader.releaseLock();serialReader=null;}if(serialWriter){serialWriter.releaseLock();serialWriter=null;}await serialPort.close();serialLog('[SYSTEM] Порт закрыт.');}catch(err){serialLog('[ERROR] '+err.message);}serialPort=null;setSerialUI(false);}
+
+const cwDb=window.supabase.createClient('https://xoaqtppfvhjukncvxkys.supabase.co','sb_publishable__SubnUMbbqKPtPWg8O-soA_ofQafDk_');
+let cwUser=null,cwPet=null,cwNext=null,cwBusy=false,cwTick=null;
+const cwCatalog=clone(defaults.pets).map(p=>({...p,level:1,xp:0}));
+function cwOpen(){ $('authOverlay').hidden=false; $('authMessage').textContent=''; }
+function cwClose(){ $('authOverlay').hidden=true; }
+$('accountButton').addEventListener('click',()=>cwUser?cwLogout():cwOpen());
+$('closeAuth').addEventListener('click',cwClose);
+$('authForm').addEventListener('submit',e=>{e.preventDefault();cwAuth(false);});
+$('signupButton').addEventListener('click',()=>cwAuth(true));
+async function cwAuth(signup){
+ const email=$('authEmail').value.trim(),password=$('authPassword').value,nickname=$('authNickname').value.trim()||'Путешественник';
+ $('loginButton').disabled=true;$('signupButton').disabled=true;$('authMessage').textContent='Подключение…';
+ try{
+  const r=signup?await cwDb.auth.signUp({email,password,options:{data:{nickname}}}):await cwDb.auth.signInWithPassword({email,password});
+  if(r.error)throw r.error;
+  if(!r.data.session){$('authMessage').textContent='Аккаунт создан. Подтверди почту, если сервис попросит, затем войди.';return;}
+  cwUser=r.data.user;cwClose();await cwLoad();notify('Вход выполнен.');
+ }catch(e){$('authMessage').textContent=e.message;}
+ finally{$('loginButton').disabled=false;$('signupButton').disabled=false;}
+}
+async function cwLogout(){
+ await cwDb.auth.signOut();cwUser=null;cwPet=null;cwNext=null;state={...clone(defaults),pets:cwCatalog.map(p=>({...p})),items:[],energy:0,totalXp:0};$('accountButton').textContent='Войти';$('accountHint').textContent='Войди, чтобы хранить прогресс в своём аккаунте.';cwRender();cwTimer();
+}
+async function cwLoad(){
+ if(!cwUser)return;
+ const qs=await Promise.all([
+  cwDb.from('profiles').select('*').eq('user_id',cwUser.id).single(),
+  cwDb.from('user_pets').select('pet_id,level,xp').eq('user_id',cwUser.id).maybeSingle(),
+  cwDb.from('pet_catalog').select('*'),
+  cwDb.from('inventory').select('item_id,quantity').eq('user_id',cwUser.id),
+  cwDb.from('item_catalog').select('*'),
+  cwDb.from('search_state').select('next_search_at').eq('user_id',cwUser.id).maybeSingle()
+ ]);
+ for(const q of qs)if(q.error)throw q.error;
+ const profile=qs[0].data,petRow=qs[1].data,catalog=qs[2].data||[];
+ cwPet=petRow?catalog.find(p=>p.id===petRow.pet_id):null;
+ state.pets=cwPet?[{...cwPet,trait:cwPet.kind.split(' / ')[1]||'Исследователь',level:petRow.level,xp:petRow.xp}]:catalog.map(p=>({...p,trait:p.kind.split(' / ')[1]||'Исследователь',level:1,xp:0}));
+ state.selected=state.pets[0]?.id||null;
+ const items=new Map((qs[4].data||[]).map(x=>[x.id,x]));
+ state.items=(qs[3].data||[]).map(x=>{const it=items.get(x.item_id);return it?{id:it.id,name:it.name,emoji:it.emoji,type:it.item_type,qty:x.quantity}:null;}).filter(Boolean);
+ state.energy=Number(profile.sparks||0);state.totalXp=Number(profile.total_xp||0);
+ state.activity=[{icon:'☁',title:'Облачный профиль загружен',desc:'Прогресс синхронизирован с аккаунтом.'}];
+ cwNext=qs[5].data?.next_search_at?new Date(qs[5].data.next_search_at):null;
+ $('accountButton').textContent='Выйти';$('accountHint').textContent='Аккаунт: '+(profile.nickname||cwUser.email||'Игрок');
+ cwRender();cwTimer();
+}
+function cwRender(){
+ const markup=state.pets.map(p=>{
+  const adopted=!!cwPet;
+  return '<button class="pet '+(adopted?'selected':'')+'" type="button" data-pet="'+p.id+'"><div class="petpic">'+p.emoji+'</div><h3>'+escapeHtml(p.name)+'</h3><small>'+escapeHtml(p.kind)+'</small>'+(adopted?'<div class="bar"><i style="width:'+Math.min(100,p.xp)+'%"></i></div><div class="petmeta"><span>LVL '+p.level+'</span><span>'+p.xp+' XP</span></div>':'<div class="petmeta"><span>ВЫБРАТЬ НАВСЕГДА</span></div>')+'</button>';
+ }).join('');
+ $('homePets').innerHTML=markup;$('allPets').innerHTML=markup;
+ $('homeInventory').innerHTML=state.items.slice(0,4).map(itemCard).join('');$('allInventory').innerHTML=state.items.map(itemCard).join('');
+ $('petCount').textContent=cwPet?'01':'03';$('itemCount').textContent=String(state.items.reduce((n,x)=>n+x.qty,0)).padStart(2,'0');
+ $('totalXp').textContent=state.totalXp;$('energy').textContent=String(state.energy).padStart(2,'0');$('gameScore').textContent=state.energy;
+ $('petLabel').textContent=cwPet?'01 ADOPTED':'CHOOSE ONE PET';$('itemLabel').textContent=state.items.length+' TYPES';
+ if(cwPet)renderDetail();else $('petDetail').innerHTML='<div class="placeholder">Выбери одного из трёх питомцев. Выбор закрепится за аккаунтом и будет постоянным.</div>';
+ renderActivity();
+}
+render=cwRender;
+document.addEventListener('click',e=>{
+ const card=e.target.closest('[data-pet]');if(!card)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!cwUser){cwOpen();return;}
+ if(cwPet){notify('У тебя уже есть питомец: '+cwPet.name+'.');return;}
+ const id=card.dataset.pet,p=cwCatalog.find(x=>x.id===id);if(!p)return;
+ if(!confirm('Забрать '+p.name+'? Выбор будет постоянным для аккаунта.'))return;
+ cwDb.rpc('choose_cardwalker_pet',{p_pet_id:id}).then(async r=>{if(r.error)throw r.error;if(!r.data?.ok){notify('Питомец уже выбран.');}await cwLoad();notify(p.name+' теперь твой питомец!');}).catch(e=>notify(e.message));
+},true);
+async function cwSpark(){if(!cwUser){cwOpen();return;}const r=await cwDb.rpc('collect_cardwalker_spark');if(r.error){notify(r.error.message);return;}await cwLoad();notify('Получена искра и +5 XP!');}
+async function cwFeed(){if(!cwUser){cwOpen();return;}const r=await cwDb.rpc('feed_cardwalker_pet');if(r.error){notify(r.error.message);return;}if(!r.data?.ok){notify(r.data?.reason==='NOT_ENOUGH_SPARKS'?'Нужно минимум 3 искры.':'Сначала выбери питомца.');return;}await cwLoad();notify('Питомец получил 15 XP.');}
+$('sparkButton').replaceWith($('sparkButton').cloneNode(true));$('feedPet').replaceWith($('feedPet').cloneNode(true));
+$('sparkButton').addEventListener('click',cwSpark);$('feedPet').addEventListener('click',cwFeed);
+const searchPanel=document.createElement('div');searchPanel.className='panel search-panel';searchPanel.innerHTML='<div><b>Поиск вещей</b><p>Небольшой шанс найти случайный предмет.</p><div id="searchTimer" class="search-timer"></div></div><button class="btn" id="searchItemsButton" type="button">⌕ Искать вещи</button>';$('inventory').appendChild(searchPanel);
+async function cwSearch(){
+ if(!cwUser){cwOpen();return;}if(cwBusy)return;cwBusy=true;$('searchItemsButton').disabled=true;
+ try{const r=await cwDb.rpc('search_cardwalker_item');if(r.error)throw r.error;const d=r.data||{};cwNext=d.next_search_at?new Date(d.next_search_at):null;if(d.cooldown)notify('Поиск ещё на перезарядке.');else if(d.found)notify('Найдено: '+d.item.emoji+' '+d.item.name+'!');else notify(d.error==='NO_ITEMS_CONFIGURED'?'Каталог пуст.':'Ничего не найдено. Попробуй через 30 секунд.');await cwLoad();}
+ catch(e){notify('Ошибка поиска: '+e.message);}finally{cwBusy=false;cwTimer();}
+}
+$('searchItemsButton').addEventListener('click',cwSearch);
+function cwTimer(){
+ const b=$('searchItemsButton'),l=$('searchTimer');if(!b||!l)return;
+ const n=cwNext?Math.max(0,Math.ceil((cwNext.getTime()-Date.now())/1000)):0;
+ b.disabled=!cwUser||n>0||cwBusy;l.textContent=!cwUser?'Войди, чтобы искать предметы.':n?'Следующий поиск через '+n+' сек.':'Поиск доступен.';
+ if(cwTick)clearTimeout(cwTick);if(n)cwTick=setTimeout(cwTimer,1000);
+}
+const baseSync=syncDevice;
+syncDevice=async function(){await baseSync();if(cwUser){const s=Number($('deviceSteps').textContent.replace(/\s/g,''))||0;const p=Number($('deviceSparks').textContent.replace(/\s/g,''))||0;const r=await cwDb.rpc('sync_cardwalker_device',{p_steps:s,p_sparks:p});if(r.error)notify('Не удалось сохранить синхронизацию: '+r.error.message);else await cwLoad();}};
+(async()=>{try{const r=await cwDb.auth.getSession();if(r.data.session){cwUser=r.data.session.user;await cwLoad();}else{state={...clone(defaults),pets:cwCatalog.map(p=>({...p})),items:[],energy:0,totalXp:0};cwRender();$('accountButton').textContent='Войти';}}catch(e){notify('Ошибка подключения к облаку: '+e.message);}cwTimer();})();
 $('serialButton').addEventListener('click',connectSerial);$('syncAgain').addEventListener('click',syncDevice);$('disconnectButton').addEventListener('click',disconnectSerial);
 if('serial' in navigator){navigator.serial.addEventListener('disconnect',event=>{if(serialPort===event.target){serialPort=null;setSerialUI(false);serialLog('[SYSTEM] Устройство отключено.');}});}
 function tick(){$('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}tick();setInterval(tick,30000);setSerialUI(false);render();
