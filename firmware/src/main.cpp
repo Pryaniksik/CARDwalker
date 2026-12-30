@@ -55,7 +55,7 @@ static void processSerial() {
 }
 static void updatePedometer() {
   float ax = 0, ay = 0, az = 0;
-  if (!M5Cardputer.Imu.getAccel(&ax, &ay, &az)) return;
+  if (!M5.Imu.getAccel(&ax, &ay, &az)) return;
   const float magnitude = sqrtf(ax * ax + ay * ay + az * az);
   baseline = baseline * 0.96f + magnitude * 0.04f;
   const float delta = fabsf(magnitude - baseline);
