@@ -23,13 +23,29 @@ jobs:
       - name: Build firmware
         run: pio run -e cardputer-adv
       - name: Rename firmware
-        run: cp .pio/build/cardputer-adv/firmware.bin CARDwalker-Cardputer-Adv.bin
+        run: cp .pio/build/cardputer-adv/firmware.bin CARDwalker-Cardputer-Adv-v0.2.0.bin
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          name: CARDwalker v0.1.0
-          tag_name: v0.1.0
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
+          name: CARDwalker v0.2.0
+          tag_name: v0.2.0
+          target_commitish: \${{ github.sha }}
+          body: |
+            ## CARDwalker v0.2.0
+
+            ### Added
+            - IMU startup calibration from the first plausible accelerometer sample.
+            - Diagnostic screen showing MAG, BASE, DELTA, detector state, and step count.
+            - Press **D** to switch between the main screen and IMU diagnostics.
+            - Fixed 50 Hz accelerometer polling interval.
+
+            ### Changed
+            - Step detection now uses hysteresis with separate trigger and re-arm thresholds.
+            - Gravity baseline adapts only while the signal is near rest.
+            - Preserved saved step/spark counters and USB \`SYNC\` JSON response.
+
+            ### Calibration note
+            - Detection thresholds are experimental and require validation on real Cardputer-Adv hardware.
+            - This build has passed PlatformIO compilation; hardware behavior has not yet been verified.
           files: |
-            CARDwalker-Cardputer-Adv.bin
+            CARDwalker-Cardputer-Adv-v0.2.0.bin
