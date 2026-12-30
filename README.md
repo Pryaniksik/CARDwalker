@@ -1,92 +1,107 @@
-# 🚫 DO NOT READ ME
-*Ты уже открыл. Поздно.*
 
-# 🐾 CARDwalker
-### Pocket ecosystem for the M5Stack Cardputer Adv
+# CARDwalker
 
-Карманная экосистема, вдохновлённая Pokéwalker: питомцы, инвентарь, мини-аркада и попытка подружить браузер с настоящим железом.
+### A small Pokewalker-inspired project for the M5Stack Cardputer Adv.
 
-Проект создан одним человеком, парой ИИ и подозрительно большим количеством энтузиазма. Здесь нет дедлайнов — есть только следующий коммит.
+CARDwalker is a pocket-sized companion project that connects a browser-based virtual pet experience with the M5Stack Cardputer Adv. It includes pets, an inventory, a small arcade game, local profiles, and an experimental USB serial connection to the device.
 
-> **Статус:** работает, развивается, иногда делает вид, что так и задумано.
+The idea is simple: move around, collect things, look after a virtual pet, and occasionally wonder why a small hobby project now has firmware.
 
-## Что здесь вообще происходит
+This is a work in progress, not a finished product. The firmware still needs testing on real hardware.
 
-- **Питомцы** — небольшая коллекция виртуальных существ.
-- **Инвентарь** — предметы и локальные взаимодействия.
-- **Аркада** — мини-игра «Поймай искру».
-- **Профиль** — опыт, искры и прочая карманная статистика.
-- **Устройство** — интерфейс связи с M5Stack Cardputer Adv.
-- **USB Sync** — Web Serial API: браузер отправляет команду SYNC на скорости 115200 бод и ждёт JSON с полями `steps` и `sparks`.
+## Features
 
-## Железо
+- **Pets** — collect and interact with virtual creatures.
+- **Inventory** — keep track of in-game items.
+- **Arcade** — a small game called *Catch the Spark*.
+- **Profiles** — create, switch between, and delete separate local profiles.
+- **Progress** — track experience, sparks, steps, and other statistics.
+- **Device connection** — communicate with the Cardputer Adv over USB Serial using the browser Web Serial API.
 
-Основная цель — **M5Stack Cardputer Adv**:
-- ESP32-S3
-- встроенный 6-осевой IMU BMI270
-- USB Serial для обмена данными с веб-интерфейсом
+## Hardware
 
-На устройстве работает отдельная прошивка CARDwalker: экран со статистикой, подсчёт шагов через BMI270, сохранение во flash и USB-команда SYNC.
+The target device is the **M5Stack Cardputer Adv**, based on the ESP32-S3 and equipped with a BMI270 6-axis IMU.
 
-## Технологии
+The companion firmware currently provides:
 
-| Часть | Что используется |
+- A basic on-device status screen.
+- Step counting using the BMI270 motion sensor.
+- Persistent storage of steps and sparks in flash memory.
+- A USB Serial SYNC command for exchanging statistics with the web app.
+
+Step detection is basic and needs real-world testing and calibration. A sensor reading is not automatically a reliable step count. Hardware does not become accurate just because the README sounds confident.
+
+## Technology
+
+| Component | Technology |
 |---|---|
-| Интерфейс | HTML, CSS, JavaScript |
-| Формат | Один самостоятельный `index.html` |
-| Хранение | localStorage браузера |
-| USB-связь | Web Serial API |
-| Платформа | M5Stack Cardputer Adv / ESP32-S3 |
-| Датчик движения | BMI270 |
-| Хостинг | Vercel |
+| Web interface | HTML, CSS, JavaScript |
+| App format | Standalone index.html |
+| Local data | Browser localStorage |
+| Device communication | Web Serial API |
+| Hardware | M5Stack Cardputer Adv |
+| Microcontroller | ESP32-S3 |
+| Motion sensor | BMI270 |
+| Firmware framework | Arduino / M5Cardputer |
+| Firmware build | PlatformIO |
+| Hosting | Vercel |
 
-Никакого обязательного `node_modules`, сборки на 400 мегабайт и прочего промышленного колдовства.
+There is no mandatory Node.js setup for the web app. Open the page and it should run. That is the entire build system.
 
-## Запуск
+## Try the web app
 
-1. Открой [CARDwalker](https://cardwalker.vercel.app/) в браузере.
-2. Или скачай `index.html` и открой локально.
-3. Для USB-синхронизации нужен поддерживаемый Chromium-браузер и защищённое соединение (HTTPS или localhost).
-4. Подключи совместимое устройство и выбери его Serial-порт.
+Open **[cardwalker.vercel.app](https://cardwalker.vercel.app/)**.
 
-Обычный интерфейс работает локально. Данные профиля сохраняются в localStorage именно этого браузера и не синхронизируются между устройствами автоматически.
+You can also download index.html and open it locally. Browser storage saves profiles and progress in that browser on that device. It is not cloud sync, and clearing site data will remove it.
 
-## Прошивка Cardputer Adv
+USB synchronization requires a Chromium-based browser with Web Serial support and a secure context, such as HTTPS or localhost.
 
-Исходный код находится в `firmware/src/main.cpp`, конфигурация сборки — `platformio.ini`. GitHub Actions собирает `CARDwalker-Cardputer-Adv.bin` и публикует его в Releases. Исходники доступны в репозитории и в автоматически создаваемом архиве исходного кода релиза.
+## Firmware
 
-Прошивка сохраняет шаги и искры во flash-памяти устройства. Каждые 100 шагов начисляется одна искра. Алгоритм шагомера базовый и требует проверки и калибровки на реальном устройстве.
+Firmware source code is in firmware/src/main.cpp. The PlatformIO configuration is in platformio.ini.
 
-## Протокол USB
+Build the firmware with PlatformIO for the Cardputer Adv environment. When a firmware release is published, the compiled binary will be available in the repository Releases section. The source code remains available in this repository.
 
-При подключении сайт открывает Serial-порт на скорости `115200` бод и отправляет:
+The current firmware awards one spark for every 100 counted steps. Both the step counter and the overall device integration should be treated as experimental until tested on actual hardware.
 
-    SYNC
+## USB serial protocol
 
-Ожидаемый ответ — JSON с числовыми полями:
+The web app opens the selected serial port at **115200 baud** and sends:
 
-    {"steps": 1200, "sparks": 60}
+```text
+SYNC
+```
 
-Ответ желательно завершать переводом строки. Если устройство молчит, браузер подождёт и сообщит об ошибке. Он, конечно, не телепат.
+The device is expected to respond with a JSON line:
 
-## Текущий статус
+```json
+{"steps": 1200, "sparks": 60}
+```
 
-- [x] Веб-интерфейс CARDwalker
-- [x] Разделы питомцев, инвентаря, аркады и устройства
-- [x] Локальное сохранение прогресса
-- [x] Подключение через Web Serial API
-- [x] Отправка команды SYNC и разбор JSON-ответа
-- [x] Базовая прошивка Cardputer Adv на Arduino / M5Cardputer
-- [x] Подсчёт шагов через встроенный BMI270 и сохранение во flash
-- [x] USB-команда SYNC с JSON-ответом
-- [ ] Калибровка шагомера на реальных прогулках
+The response should end with a newline. The browser reads the values and updates the active local profile.
 
-## Важное мелким шрифтом
+If the device does not respond, the app reports a timeout. It has no way to guess what the firmware was trying to say.
 
-Это хобби-проект в разработке, а не сертифицированный космический аппарат. Возможны баги, странности и внезапное желание переписать всё с нуля.
+## Project status
 
-Если что-то не работает — сообщи об этом через Issues. Если всё работает — не трогай. Вдруг спугнёшь.
+| Part | Status |
+|---|---|
+| Browser interface | Implemented |
+| Pets, inventory, and arcade | Implemented |
+| Local profile management | Implemented |
+| Browser-side progress saving | Implemented |
+| Web Serial connection | Implemented |
+| JSON sync protocol | Implemented |
+| Cardputer Adv firmware | Experimental |
+| BMI270 step counting | Needs real-world calibration |
+| Full hardware testing | Pending |
+
+## Notes
+
+CARDwalker is developed as a personal hobby project. Features may change, bugs are possible, and some parts may behave differently on real hardware than they do in a browser.
+
+Issues and practical feedback are welcome. Bug reports are especially useful; compliments are also accepted, but they are harder to debug.
 
 ---
 
-**CARDwalker** · Made with curiosity, caffeine-free enthusiasm and AI assistance.
+**CARDwalker** — a pocket project with a surprisingly physical dependency.
