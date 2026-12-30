@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d0b">
-<meta name="description" content="CARDwalker — твоя карманная экосистема. Питомцы, коллекция и приключения.">
+<meta name="description" content="CARDwalker — a pocket companion for your M5Stack Cardputer Adv. Pets, collectibles and device sync.">
 <title>CARDwalker — Pocket ecosystem</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
@@ -13,65 +13,94 @@
 @media(max-width:980px){.app{grid-template-columns:76px minmax(0,1fr)}.sidebar{padding:20px 9px}.brand{justify-content:center;padding:0}.brandtext,.sidebottom,.nav button .navtext{display:none}.nav button{justify-content:center;padding:13px 8px}.hero{grid-template-columns:1fr}.device{min-height:190px}.contentgrid{grid-template-columns:1fr}}
 @media(max-width:640px){.app{display:block;padding-bottom:72px}.sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:66px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);display:flex;flex-direction:row;align-items:center;justify-content:center;background:#0b100df2;backdrop-filter:blur(14px)}.brand{display:none}.nav{display:flex;width:100%;justify-content:space-around;gap:3px}.nav button{flex:1;display:flex;flex-direction:column;gap:3px;padding:6px 3px;border-radius:9px;font-size:9px}.nav button .navtext{display:block;font-size:9px}.nav .ico{font-size:17px}.main{padding:22px 13px 28px}.top{margin-bottom:20px}.chip{display:none}.heroCard{padding:21px;min-height:220px}.hero h2{font-size:29px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 20px}.stat{padding:13px}.stat strong{font-size:23px}.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory{grid-template-columns:repeat(3,minmax(0,1fr))}.detailstats{grid-template-columns:repeat(2,minmax(0,1fr))}.gamebox{grid-template-columns:1fr}.gameinfo{display:flex;align-items:center;gap:12px}.sectionhead{margin-top:22px}.panel{padding:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* CARDwalker visual refresh */
+:root{--bg:#080b09;--panel:#101612;--panel2:#151e18;--line:#28362c;--muted:#9aa99d;--text:#f0f5ef;--green:#c0f58a;--green2:#83c85f;--shadow:0 22px 65px #0007}
+body{background:radial-gradient(ellipse at 82% 0%,#203326 0,transparent 34%),radial-gradient(ellipse at 4% 55%,#14221a 0,transparent 28%),#080b09}
+.sidebar{background:rgba(9,14,11,.88);backdrop-filter:blur(18px);border-right-color:#26352a}
+.logo{border-radius:13px;background:linear-gradient(145deg,#2c492c,#111b13);box-shadow:0 0 30px #a5e8791a}
+.main{max-width:1540px;padding-top:36px}
+.top{margin-bottom:32px}.top h1{font-size:clamp(29px,3.2vw,40px);letter-spacing:-.055em}
+.hero{gap:18px}.heroCard{min-height:260px;padding:34px;border-radius:24px;background:linear-gradient(120deg,#223825 0%,#142018 66%,#101812 100%);border-color:#476743}
+.heroCard:before{width:340px;height:340px;right:-20px;top:-150px}
+.hero h2{font-size:clamp(34px,4vw,48px);letter-spacing:-.065em;line-height:1.02}
+.hero p{font-size:14px;max-width:430px;color:#b6c4b8}
+.device,.stat,.panel{box-shadow:0 12px 35px #0002}
+.device{border-radius:22px;padding:23px}
+.deviceicon{border-radius:20px;background:radial-gradient(circle at 30% 20%,#3b5838,#18251b);border-color:#567b4b}
+.stat{border-radius:16px;padding:18px;background:linear-gradient(145deg,#141d16,#0e1410)}
+.stat strong{font-size:29px}
+.sectionhead{margin-top:30px;margin-bottom:15px}.sectionhead h2{font-size:19px}
+.panel{padding:19px;border-radius:18px;background:linear-gradient(145deg,#131b15,#0e1410)}
+.pet,.item{border-radius:15px;background:linear-gradient(145deg,#172119,#111813)}
+.pet{padding:15px}.petpic{height:94px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#385532,#1a291c)}
+.pet:hover,.pet.selected,.item:hover,.item.selected{transform:translateY(-3px);box-shadow:0 12px 26px #0004}
+.btn{border-radius:11px;padding:11px 17px}.btn.ghost,.btn.subtle{backdrop-filter:blur(8px)}
+.chip{border-radius:12px}.avatar{border-radius:14px}
+.toast{border-radius:13px}
+.notice{border-radius:13px}
+@media(max-width:980px){.main{padding-top:27px}.heroCard{min-height:240px}}
+@media(max-width:640px){.main{padding:20px 14px 30px}.top{align-items:flex-start}.top h1{font-size:29px}.heroCard{padding:24px;min-height:235px}.hero h2{font-size:35px}.sectionhead{margin-top:24px}.panel{padding:14px}.stat strong{font-size:25px}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
  <div class="brand"><div class="logo">CW</div><div class="brandtext"><b>CARDWALKER</b><small>POCKET ECOSYSTEM</small></div></div>
- <nav class="nav" aria-label="Основная навигация">
-  <button class="active" data-tab="home"><span class="ico">⌂</span><span class="navtext">Обзор</span></button>
-  <button data-tab="pets"><span class="ico">◈</span><span class="navtext">Питомцы</span></button>
-  <button data-tab="inventory"><span class="ico">▦</span><span class="navtext">Инвентарь</span></button>
-  <button data-tab="games"><span class="ico">✳</span><span class="navtext">Аркада</span></button>
-  <button data-tab="device"><span class="ico">⌘</span><span class="navtext">Устройство</span></button>
+ <nav class="nav" aria-label="Main navigation">
+  <button class="active" data-tab="home"><span class="ico">⌂</span><span class="navtext">Overview</span></button>
+  <button data-tab="pets"><span class="ico">◈</span><span class="navtext">Pets</span></button>
+  <button data-tab="inventory"><span class="ico">▦</span><span class="navtext">Inventory</span></button>
+  <button data-tab="games"><span class="ico">✳</span><span class="navtext">Arcade</span></button>
+  <button data-tab="device"><span class="ico">⌘</span><span class="navtext">Device</span></button>
  </nav>
- <div class="sidebottom"><div class="tiny">LOCAL PROFILE</div><p id="accountHint">Прогресс хранится отдельно в этом браузере.</p></div>
+ <div class="sidebottom"><div class="tiny">LOCAL PROFILE</div><p id="accountHint">Progress is stored locally in this browser.</p></div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="eyebrow">YOUR POCKET UNIVERSE / 001</div><h1 id="pageTitle">Добро пожаловать.</h1></div><div class="topright"><div class="chip">◷ <span id="clock">--:--</span> &nbsp; LOCAL TIME</div><select id="profileSelect" aria-label="Выбрать профиль" style="max-width:145px;background:#141d17;color:#d9e8d9;border:1px solid var(--line);border-radius:9px;padding:9px;font:11px inherit"></select><button class="btn ghost" id="newProfile" type="button">＋</button><button class="btn subtle" id="deleteProfile" type="button" title="Удалить текущий профиль">−</button></div></header>
+<header class="top"><div><div class="eyebrow">YOUR POCKET UNIVERSE / 001</div><h1 id="pageTitle">Welcome back.</h1></div><div class="topright"><div class="chip">◷ <span id="clock">--:--</span> &nbsp; LOCAL TIME</div><select id="profileSelect" aria-label="Выбрать профиль" style="max-width:145px;background:#141d17;color:#d9e8d9;border:1px solid var(--line);border-radius:9px;padding:9px;font:11px inherit"></select><button class="btn ghost" id="newProfile" type="button">＋</button><button class="btn subtle" id="deleteProfile" type="button" title="Удалить текущий профиль">−</button></div></header>
 <section class="tab active" id="home">
  <div class="hero">
-  <div class="heroCard"><div class="heroText"><div class="eyebrow">A SMALL WORLD, BIG ADVENTURES</div><h2>Твой мир.<br>Твои правила.</h2><p>Заботься о существах, собирай предметы и открывай маленькие приключения. CARDwalker растёт вместе с твоей коллекцией.</p><button class="btn" data-go="pets">Открыть коллекцию ↗</button></div></div>
-  <div class="device"><div class="devicehead"><span>MY DEVICE</span><span class="status" id="homeSerialStatus"><i></i> НЕ ПОДКЛЮЧЁН</span></div><div class="devicebody"><div class="deviceicon">▣</div><div><h3>Cardputer</h3><p id="homeDeviceText">ОЖИДАЕТ ПОДКЛЮЧЕНИЯ</p><button class="btn ghost" style="margin-top:11px" data-go="device">Настроить связь</button></div></div><div class="devicefoot"><span>ESP32-S3</span><span id="homeDeviceFoot">DEVICE LINK: OFF</span></div></div>
+  <div class="heroCard"><div class="heroText"><div class="eyebrow">A SMALL WORLD, BIG ADVENTURES</div><h2>A small world.<br>Your own rules.</h2><p>Look after your creatures, collect items and explore small distractions. CARDwalker grows with your collection.</p><button class="btn" data-go="pets">View collection ↗</button></div></div>
+  <div class="device"><div class="devicehead"><span>MY DEVICE</span><span class="status" id="homeSerialStatus"><i></i> NOT CONNECTED</span></div><div class="devicebody"><div class="deviceicon">▣</div><div><h3>Cardputer</h3><p id="homeDeviceText">WAITING FOR CONNECTION</p><button class="btn ghost" style="margin-top:11px" data-go="device">Set up connection</button></div></div><div class="devicefoot"><span>ESP32-S3</span><span id="homeDeviceFoot">DEVICE LINK: OFF</span></div></div>
  </div>
  <div class="stats">
-  <div class="stat"><label>Коллекция</label><strong id="petCount">03</strong><span>питомца</span></div>
-  <div class="stat"><label>Предметы</label><strong id="itemCount">08</strong><span>в инвентаре</span></div>
-  <div class="stat"><label>Опыт профиля</label><strong id="totalXp">240</strong><span>XP всего</span></div>
-  <div class="stat"><label>Энергия</label><strong id="energy">00</strong><span>искр собрано</span></div>
+  <div class="stat"><label>Collection</label><strong id="petCount">03</strong><span>pets</span></div>
+  <div class="stat"><label>Items</label><strong id="itemCount">08</strong><span>in inventory</span></div>
+  <div class="stat"><label>Profile XP</label><strong id="totalXp">240</strong><span>XP всего</span></div>
+  <div class="stat"><label>Energy</label><strong id="energy">00</strong><span>sparks collected</span></div>
  </div>
- <div class="sectionhead"><h2>Твои питомцы</h2><button class="linkbtn" data-go="pets">ВСЯ КОЛЛЕКЦИЯ ↗</button></div>
+ <div class="sectionhead"><h2>Your pets</h2><button class="linkbtn" data-go="pets">FULL COLLECTION ↗</button></div>
  <div class="panel"><div class="petgrid" id="homePets"></div></div>
  <div class="contentgrid">
-  <div><div class="sectionhead"><h2>Инвентарь</h2><button class="linkbtn" data-go="inventory">ОТКРЫТЬ ↗</button></div><div class="panel"><div class="inventory" id="homeInventory"></div></div></div>
-  <div><div class="sectionhead"><h2>Хроника</h2></div><div class="panel activity" id="activity"></div></div>
+  <div><div class="sectionhead"><h2>Inventory</h2><button class="linkbtn" data-go="inventory">OPEN ↗</button></div><div class="panel"><div class="inventory" id="homeInventory"></div></div></div>
+  <div><div class="sectionhead"><h2>Activity</h2></div><div class="panel activity" id="activity"></div></div>
  </div>
 </section>
-<section class="tab" id="pets"><div class="sectionhead"><h2>Коллекция существ</h2><span class="eyebrow" id="petLabel">03 DISCOVERED</span></div><div class="panel"><div class="petgrid" id="allPets"></div></div><div class="sectionhead"><h2>Карточка существа</h2></div><div class="panel" id="petDetail" aria-live="polite"></div></section>
-<section class="tab" id="inventory"><div class="sectionhead"><h2>Твой инвентарь</h2><span class="eyebrow" id="itemLabel">08 ITEMS</span></div><div class="panel"><p style="color:var(--muted);font-size:12px;margin:0 0 13px">Выбери предмет или перетащи его в слот ниже. Сейчас передача на устройство работает как локальная демонстрация.</p><div class="inventory" id="allInventory"></div><div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Выбрать объект для локальной демонстрации">＋ Перетащи сюда питомца или предмет</div><div class="notice">Данные пока хранятся только в этом браузере. Передача предметов на Cardputer будет добавлена отдельно.</div></div></section>
-<section class="tab" id="games"><div class="sectionhead"><h2>Карманная аркада</h2><span class="eyebrow">MINI GAME / 001</span></div><div class="panel"><div class="gamebox"><button class="gameorb" id="sparkButton"><div><span>✦</span><b>Поймай искру</b><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px">Нажми, чтобы собрать энергию для питомца</small></div></button><div class="gameinfo"><div><small>ТВОИ ИСКРЫ</small><strong id="gameScore">0</strong><small>Счёт сохраняется локально</small></div><button class="btn ghost" id="feedPet" style="margin-top:12px">Поделиться с питомцем</button></div></div></div><div class="notice">Это простая офлайн-мини-игра. Она не требует аккаунта и не подключается к внешним игровым сервисам.</div></section>
+<section class="tab" id="pets"><div class="sectionhead"><h2>Collection существ</h2><span class="eyebrow" id="petLabel">03 DISCOVERED</span></div><div class="panel"><div class="petgrid" id="allPets"></div></div><div class="sectionhead"><h2>Creature details</h2></div><div class="panel" id="petDetail" aria-live="polite"></div></section>
+<section class="tab" id="inventory"><div class="sectionhead"><h2>Your inventory</h2><span class="eyebrow" id="itemLabel">08 ITEMS</span></div><div class="panel"><p style="color:var(--muted);font-size:12px;margin:0 0 13px">Select an item or drag it into the slot below. Device transfer is currently a local demo only.</p><div class="inventory" id="allInventory"></div><div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Выбрать объект для локальной демонстрации">＋ Перетащи сюда pets или предмет</div><div class="notice">Data is stored in this browser only. Sending items to the Cardputer is not implemented yet.</div></div></section>
+<section class="tab" id="games"><div class="sectionhead"><h2>Pocket arcade</h2><span class="eyebrow">MINI GAME / 001</span></div><div class="panel"><div class="gamebox"><button class="gameorb" id="sparkButton"><div><span>✦</span><b>Catch a spark</b><small style="display:block;color:var(--muted);margin-top:6px;font-size:11px">Нажми, чтобы собрать энергию для pets</small></div></button><div class="gameinfo"><div><small>YOUR SPARKS</small><strong id="gameScore">0</strong><small>Score is saved locally</small></div><button class="btn ghost" id="feedPet" style="margin-top:12px">Share with pet</button></div></div></div><div class="notice">A small offline mini-game. No account or external game service required.</div></section>
 <section class="tab" id="device">
- <div class="sectionhead"><h2>Моё устройство</h2><span class="eyebrow">DEVICE MANAGER</span></div>
- <div class="device" style="min-height:225px"><div class="devicehead"><span>CARDWALKER DEVICE LINK</span><span class="status" id="serialStatus"><i></i> OFFLINE</span></div><div class="devicebody"><div class="deviceicon">▣</div><div><h3>Cardputer / ESP32-S3</h3><p id="serialDescription">Устройство ещё не подключено</p><div class="serialactions" style="margin-top:12px"><button class="btn" id="serialButton">Синхронизировать по USB (WebSerial API)</button><button class="btn subtle" id="disconnectButton" disabled>Отключить</button></div></div></div><div class="devicefoot"><span>BAUD RATE: 115200</span><span id="serialFoot">DEVICE LINK: OFF</span></div></div>
+ <div class="sectionhead"><h2>My device</h2><span class="eyebrow">DEVICE MANAGER</span></div>
+ <div class="device" style="min-height:225px"><div class="devicehead"><span>CARDWALKER DEVICE LINK</span><span class="status" id="serialStatus"><i></i> OFFLINE</span></div><div class="devicebody"><div class="deviceicon">▣</div><div><h3>Cardputer / ESP32-S3</h3><p id="serialDescription">No device connected yet</p><div class="serialactions" style="margin-top:12px"><button class="btn" id="serialButton">Sync over USB (Web Serial API)</button><button class="btn subtle" id="disconnectButton" disabled>Disconnect</button></div></div></div><div class="devicefoot"><span>BAUD RATE: 115200</span><span id="serialFoot">DEVICE LINK: OFF</span></div></div>
  <div class="sectionhead"><h2>Данные устройства</h2><span class="eyebrow">LAST SYNC</span></div>
- <div class="panel serialbox"><div class="serialstats"><div class="serialstat"><label>Шаги</label><strong id="deviceSteps">—</strong></div><div class="serialstat"><label>Искры</label><strong id="deviceSparks">—</strong></div></div><div class="serialactions"><button class="btn ghost" id="syncAgain" disabled>Синхронизировать ещё раз</button></div><div class="seriallog" id="serialLog" aria-live="polite">[SYSTEM] Ожидание USB-подключения. Нужен Chromium-браузер и USB-кабель с передачей данных.</div></div>
- <div class="sectionhead"><h2>Статус проекта</h2></div><div class="panel" style="font-size:12px;line-height:1.8;color:var(--muted)"><b style="color:var(--text)">Веб-интерфейс:</b> работает локально в браузере.<br><b style="color:var(--text)">Сохранение:</b> локальное хранилище браузера.<br><b style="color:var(--text)">USB-синхронизация:</b> Web Serial API, 115200 бод, команда SYNC.<br><b style="color:var(--text)">Формат ответа:</b> JSON с полями <code>steps</code> и <code>sparks</code>.</div>
- <div class="notice">Web Serial доступен в поддерживаемых Chromium-браузерах на защищённом соединении (HTTPS или localhost). При подключении выбери последовательный порт ESP32-S3. Прошивка должна принять строку SYNC и вернуть JSON, например {"steps":1200,"sparks":60}, желательно с переводом строки в конце.</div>
+ <div class="panel serialbox"><div class="serialstats"><div class="serialstat"><label>Steps</label><strong id="deviceSteps">—</strong></div><div class="serialstat"><label>Sparks</label><strong id="deviceSparks">—</strong></div></div><div class="serialactions"><button class="btn ghost" id="syncAgain" disabled>Sync again</button></div><div class="seriallog" id="serialLog" aria-live="polite">[SYSTEM] Waiting for USB connection. A Chromium browser and a data-capable USB cable are required.</div></div>
+ <div class="sectionhead"><h2>Project status</h2></div><div class="panel" style="font-size:12px;line-height:1.8;color:var(--muted)"><b style="color:var(--text)">Web app:</b> runs locally in your browser.<br><b style="color:var(--text)">Storage:</b> browser local storage.<br><b style="color:var(--text)">USB sync:</b> Web Serial API, 115200 baud, SYNC command.<br><b style="color:var(--text)">Response format:</b> JSON с полями <code>steps</code> и <code>sparks</code>.</div>
+ <div class="notice">Web Serial is available in supported Chromium browsers on a secure connection (HTTPS or localhost). Select the ESP32-S3 serial port when prompted. The firmware should receive SYNC and return JSON, for example {"steps":1200,"sparks":60}, preferably ending with a newline.</div>
 </section>
 </main></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div><script>
 'use strict';
 const defaults={
  pets:[
-  {id:'moss',name:'Mossbit',kind:'FOREST / COMMON',emoji:'🌱',level:4,xp:68,trait:'Любопытный',desc:'Маленький хранитель лесных троп. Любит исследовать новые места и собирать редкие семена.'},
-  {id:'volt',name:'Voltkit',kind:'ENERGY / RARE',emoji:'⚡',level:2,xp:31,trait:'Энергичный',desc:'Шустрое существо, которое накапливает энергию во время прогулок.'},
-  {id:'byte',name:'Bytebug',kind:'DIGITAL / UNCOMMON',emoji:'🪲',level:1,xp:12,trait:'Внимательный',desc:'Цифровой жук, замечающий скрытые сигналы и секреты.'}
+  {id:'moss',name:'Mossbit',kind:'FOREST / COMMON',emoji:'🌱',level:4,xp:68,trait:'Curious',desc:'A tiny keeper of forest paths. Likes exploring new places and collecting unusual seeds.'},
+  {id:'volt',name:'Voltkit',kind:'ENERGY / RARE',emoji:'⚡',level:2,xp:31,trait:'Energetic',desc:'A restless little creature that stores energy while you are out walking.'},
+  {id:'byte',name:'Bytebug',kind:'DIGITAL / UNCOMMON',emoji:'🪲',level:1,xp:12,trait:'Observant',desc:'A digital bug with an eye for hidden signals and small secrets.'}
  ],
  items:[
-  {id:'seed',name:'Семя жизни',emoji:'🌰',type:'Материал',qty:3},{id:'cell',name:'Энерго-ячейка',emoji:'🔋',type:'Усилитель',qty:2},{id:'crystal',name:'Кристалл данных',emoji:'💎',type:'Редкий',qty:1},{id:'leaf',name:'Листовой значок',emoji:'🍃',type:'Аксессуар',qty:1},{id:'chip',name:'Микросхема',emoji:'▦',type:'Компонент',qty:4},{id:'capsule',name:'Капсула',emoji:'◉',type:'Контейнер',qty:2},{id:'dust',name:'Звёздная пыль',emoji:'✧',type:'Материал',qty:7},{id:'key',name:'Ключ зоны',emoji:'🗝️',type:'Квестовый',qty:1}
+  {id:'seed',name:'Life Seed',emoji:'🌰',type:'Material',qty:3},{id:'cell',name:'Energy Cell',emoji:'🔋',type:'Booster',qty:2},{id:'crystal',name:'Data Crystal',emoji:'💎',type:'Rare',qty:1},{id:'leaf',name:'Leaf Badge',emoji:'🍃',type:'Accessory',qty:1},{id:'chip',name:'Microchip',emoji:'▦',type:'Component',qty:4},{id:'capsule',name:'Capsule',emoji:'◉',type:'Container',qty:2},{id:'dust',name:'Stardust',emoji:'✧',type:'Material',qty:7},{id:'key',name:'Zone Key',emoji:'🗝️',type:'Quest Item',qty:1}
  ],
- energy:0,steps:0,totalXp:240,selected:'moss',activity:[{icon:'✦',title:'CARDwalker запущен',desc:'Твой карманный мир готов к исследованию.'},{icon:'◈',title:'Коллекция открыта',desc:'Три существа ждут приключений.'}]
+ energy:0,steps:0,totalXp:240,selected:'moss',activity:[{icon:'✦',title:'CARDwalker started',desc:'Your pocket-sized world is ready. More or less.'},{icon:'◈',title:'Collection открыта',desc:'Three creatures are waiting for something to happen.'}]
 };
 const clone=x=>JSON.parse(JSON.stringify(x));
 const $=id=>document.getElementById(id);
@@ -82,7 +111,7 @@ function loadProfileList(){
  if(!profiles.length){
   let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cardwalker-v2')||'null');}catch(e){}
   const id='profile-'+Date.now().toString(36);
-  profiles=[{id,name:'Основной профиль',created:Date.now()}];
+  profiles=[{id,name:'Main profile',created:Date.now()}];
   try{localStorage.setItem(profileKey(id),JSON.stringify(legacy&&Array.isArray(legacy.pets)&&Array.isArray(legacy.items)?{...clone(defaults),...legacy}:clone(defaults)));}catch(e){}
   localStorage.setItem('cardwalker-profiles',JSON.stringify(profiles));
  }
@@ -95,7 +124,7 @@ function loadActiveProfile(){
  try{const saved=JSON.parse(localStorage.getItem(profileKey(activeProfileId))||'null');state=saved&&Array.isArray(saved.pets)&&Array.isArray(saved.items)?{...clone(defaults),...saved}:clone(defaults);}catch(e){state=clone(defaults);}
  localStorage.setItem('cardwalker-active-profile',activeProfileId);transfer=null;renderProfileControls();
 }
-function save(){try{localStorage.setItem(profileKey(activeProfileId),JSON.stringify(state));}catch(e){console.warn('Could not save local state',e);notify('Не удалось сохранить: память браузера заполнена.');}}
+function save(){try{localStorage.setItem(profileKey(activeProfileId),JSON.stringify(state));}catch(e){console.warn('Could not save local state',e);notify('Could not save: browser storage is full.');}}
 function renderProfileControls(){
  const sel=$('profileSelect');if(!sel)return;
  sel.innerHTML=profiles.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</option>').join('');
@@ -103,57 +132,57 @@ function renderProfileControls(){
 }
 function switchProfile(id){
  if(!profiles.some(p=>p.id===id)||id===activeProfileId)return;
- save();activeProfileId=id;loadActiveProfile();render();notify('Открыт профиль «'+profiles.find(p=>p.id===id).name+'».');
+ save();activeProfileId=id;loadActiveProfile();render();notify('Switched to profile “'+profiles.find(p=>p.id===id).name+'”.');
 }
 loadProfileList();
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function notify(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
 function serialLog(message){const el=$('serialLog');el.textContent+='\n'+message;el.scrollTop=el.scrollHeight;}
-function setSerialUI(connected){$('serialStatus').classList.toggle('online',connected);$('serialStatus').innerHTML='<i></i> '+(connected?'CONNECTED':'OFFLINE');$('homeSerialStatus').classList.toggle('online',connected);$('homeSerialStatus').innerHTML='<i></i> '+(connected?'ПОДКЛЮЧЁН':'НЕ ПОДКЛЮЧЁН');$('homeDeviceText').textContent=connected?'USB SERIAL ACTIVE':'ОЖИДАЕТ ПОДКЛЮЧЕНИЯ';$('homeDeviceFoot').textContent='DEVICE LINK: '+(connected?'ON':'OFF');$('serialDescription').textContent=connected?'Последовательный порт открыт':'Устройство ещё не подключено';$('serialFoot').textContent='DEVICE LINK: '+(connected?'ON':'OFF');$('disconnectButton').disabled=!connected;$('syncAgain').disabled=!connected||serialBusy;}
+function setSerialUI(connected){$('serialStatus').classList.toggle('online',connected);$('serialStatus').innerHTML='<i></i> '+(connected?'CONNECTED':'OFFLINE');$('homeSerialStatus').classList.toggle('online',connected);$('homeSerialStatus').innerHTML='<i></i> '+(connected?'CONNECTED':'NOT CONNECTED');$('homeDeviceText').textContent=connected?'USB SERIAL ACTIVE':'WAITING FOR CONNECTION';$('homeDeviceFoot').textContent='DEVICE LINK: '+(connected?'ON':'OFF');$('serialDescription').textContent=connected?'Serial port open':'No device connected yet';$('serialFoot').textContent='DEVICE LINK: '+(connected?'ON':'OFF');$('disconnectButton').disabled=!connected;$('syncAgain').disabled=!connected||serialBusy;}
 function addActivity(title,desc,icon='✦'){state.activity.unshift({title,desc,icon});state.activity=state.activity.slice(0,5);save();renderActivity();}
 function petCard(p){return '<button class="pet '+(state.selected===p.id?'selected':'')+'" type="button" draggable="true" data-pet="'+p.id+'" aria-pressed="'+(state.selected===p.id)+'"><div class="petpic">'+p.emoji+'</div><h3>'+escapeHtml(p.name)+'</h3><small>'+escapeHtml(p.kind)+'</small><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p.xp))+'%"></i></div><div class="petmeta"><span>LVL '+p.level+'</span><span>'+p.xp+' XP</span></div></button>';}
 function itemCard(x){return '<button class="item '+(transfer==='item:'+x.id?'transfer-selected':'')+'" type="button" draggable="true" data-item="'+x.id+'" aria-pressed="'+(transfer==='item:'+x.id)+'"><div class="itemico">'+x.emoji+'</div><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.type)+' · ×'+x.qty+'</small></button>';}
 function renderActivity(){$('activity').innerHTML=state.activity.map(e=>'<div class="event"><div class="eventico">'+escapeHtml(e.icon)+'</div><div><b>'+escapeHtml(e.title)+'</b><small>'+escapeHtml(e.desc)+'</small></div></div>').join('');}
 function renderDetail(){const p=state.pets.find(x=>x.id===state.selected)||state.pets[0];if(!p){$('petDetail').innerHTML='<div class="placeholder">Питомцев пока нет.</div>';return;}state.selected=p.id;$('petDetail').innerHTML='<div class="detailhead"><div class="deviceicon" style="width:92px;height:92px;font-size:43px">'+p.emoji+'</div><div style="flex:1;min-width:180px"><div class="eyebrow">'+escapeHtml(p.kind)+'</div><h2>'+escapeHtml(p.name)+'</h2><p>'+escapeHtml(p.desc)+'</p></div><button class="btn" id="sendPet">Выбрать для слота ↗</button></div><div class="detailstats"><div class="mini"><label>Уровень</label><b>'+p.level+'</b></div><div class="mini"><label>Опыт</label><b>'+p.xp+' / 100</b></div><div class="mini"><label>Черта</label><b>'+escapeHtml(p.trait)+'</b></div><div class="mini"><label>Редкость</label><b>'+escapeHtml(p.kind.split(' / ')[1]||'—')+'</b></div></div>';$('sendPet').addEventListener('click',()=>selectTransfer('pet:'+p.id));}
-function render(){const petMarkup=state.pets.map(petCard).join('');$('homePets').innerHTML=petMarkup;$('allPets').innerHTML=petMarkup;$('homeInventory').innerHTML=state.items.slice(0,4).map(itemCard).join('');$('allInventory').innerHTML=state.items.map(itemCard).join('');$('petCount').textContent=String(state.pets.length).padStart(2,'0');$('itemCount').textContent=String(state.items.reduce((n,x)=>n+x.qty,0)).padStart(2,'0');$('totalXp').textContent=state.totalXp;$('energy').textContent=String(state.energy).padStart(2,'0');$('gameScore').textContent=state.energy;$('petLabel').textContent=String(state.pets.length).padStart(2,'0')+' DISCOVERED';$('itemLabel').textContent=state.items.length+' TYPES';renderDetail();renderActivity();$('dropzone').textContent=transfer?(transfer.startsWith('pet:')?'✓ Питомец выбран — нажми, чтобы подтвердить':'✓ Предмет выбран — нажми, чтобы подтвердить'):'＋ Перетащи сюда питомца или предмет';}
-function goTab(id){document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav button').forEach(el=>el.classList.toggle('active',el.dataset.tab===id));const titles={home:'Добро пожаловать.',pets:'Твоя коллекция.',inventory:'Всё, что ты собрал.',games:'Карманная аркада.',device:'Связь с устройством.'};$('pageTitle').textContent=titles[id]||'CARDwalker';window.scrollTo({top:0,behavior:'smooth'});}
+function render(){const petMarkup=state.pets.map(petCard).join('');$('homePets').innerHTML=petMarkup;$('allPets').innerHTML=petMarkup;$('homeInventory').innerHTML=state.items.slice(0,4).map(itemCard).join('');$('allInventory').innerHTML=state.items.map(itemCard).join('');$('petCount').textContent=String(state.pets.length).padStart(2,'0');$('itemCount').textContent=String(state.items.reduce((n,x)=>n+x.qty,0)).padStart(2,'0');$('totalXp').textContent=state.totalXp;$('energy').textContent=String(state.energy).padStart(2,'0');$('gameScore').textContent=state.energy;$('petLabel').textContent=String(state.pets.length).padStart(2,'0')+' DISCOVERED';$('itemLabel').textContent=state.items.length+' TYPES';renderDetail();renderActivity();$('dropzone').textContent=transfer?(transfer.startsWith('pet:')?'✓ Питомец выбран — нажми, чтобы подтвердить':'✓ Предмет выбран — нажми, чтобы подтвердить'):'＋ Перетащи сюда pets или предмет';}
+function goTab(id){document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.nav button').forEach(el=>el.classList.toggle('active',el.dataset.tab===id));const titles={home:'Welcome back.',pets:'Твоя коллекция.',inventory:'Всё, что ты собрал.',games:'Pocket arcade.',device:'Связь с устройством.'};$('pageTitle').textContent=titles[id]||'CARDwalker';window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.go)));
 document.addEventListener('click',e=>{const pet=e.target.closest('[data-pet]');if(pet){state.selected=pet.dataset.pet;save();render();return;}const item=e.target.closest('[data-item]');if(item){selectTransfer('item:'+item.dataset.item);return;}});
-function selectTransfer(value){transfer=value;document.querySelectorAll('[data-item]').forEach(el=>el.classList.toggle('transfer-selected',value==='item:'+el.dataset.item));document.querySelectorAll('[data-pet]').forEach(el=>el.classList.toggle('transfer-selected',value==='pet:'+el.dataset.pet));notify('Выбрано: '+(value.startsWith('pet:')?'питомец':'предмет')+'. Перетащи или нажми на слот.');}
+function selectTransfer(value){transfer=value;document.querySelectorAll('[data-item]').forEach(el=>el.classList.toggle('transfer-selected',value==='item:'+el.dataset.item));document.querySelectorAll('[data-pet]').forEach(el=>el.classList.toggle('transfer-selected',value==='pet:'+el.dataset.pet));notify('Selected: '+(value.startsWith('pet:')?'pet':'item')+'. Drop it or tap the slot.');}
 const zone=$('dropzone');
 zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over');if(e.dataTransfer)e.dataTransfer.dropEffect='copy';});
 zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
-zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');const value=e.dataTransfer?.getData('text/plain')||transfer;if(value)demoTransfer(value);else notify('Сначала выбери объект.');});
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');const value=e.dataTransfer?.getData('text/plain')||transfer;if(value)demoTransfer(value);else notify('Select an item first.');});
 document.addEventListener('dragstart',e=>{const p=e.target.closest('[data-pet]'),i=e.target.closest('[data-item]');if(!p&&!i)return;const value=p?'pet:'+p.dataset.pet:'item:'+i.dataset.item;transfer=value;if(e.dataTransfer){e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',value);}});
-zone.addEventListener('click',()=>{if(transfer)demoTransfer(transfer);else notify('Сначала выбери питомца или предмет.');});
+zone.addEventListener('click',()=>{if(transfer)demoTransfer(transfer);else notify('Сначала выбери pets или предмет.');});
 zone.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&transfer){e.preventDefault();demoTransfer(transfer);}});
-function demoTransfer(value){const [kind,id]=value.split(':');const record=kind==='pet'?state.pets.find(p=>p.id===id):state.items.find(i=>i.id===id);if(!record){notify('Объект не найден. Обнови страницу.');return;}notify(record.name+' выбран. Реальная отправка предметов пока не реализована.');transfer=null;render();}
-$('sparkButton').addEventListener('click',()=>{state.energy++;state.totalXp+=5;const p=state.pets.find(x=>x.id===state.selected)||state.pets[0];if(p){p.xp+=5;if(p.xp>=100){p.level++;p.xp-=100;addActivity(p.name+' повысил уровень','Теперь уровень '+p.level+'.','⬆');}else addActivity('Собрана искра','+5 XP для профиля.','✦');}save();render();});
-$('feedPet').addEventListener('click',()=>{if(state.energy<3){notify('Нужно собрать ещё '+(3-state.energy)+' искры.');return;}const p=state.pets.find(x=>x.id===state.selected)||state.pets[0];if(!p){notify('Сначала выбери питомца.');return;}state.energy-=3;p.xp+=15;state.totalXp+=10;if(p.xp>=100){p.level++;p.xp-=100;}addActivity(p.name+' получил энергию','Питомец получил 15 XP.','⚡');save();render();notify(p.name+' получил энергию!');});
-async function readJsonResponse(reader,timeoutMs=12000){const decoder=new TextDecoder();let buffer='';let timer;try{while(true){const result=await Promise.race([reader.read(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Тайм-аут: устройство не ответило за 12 секунд.')),timeoutMs);})]);clearTimeout(timer);if(result.done)throw new Error('Порт закрыт до получения ответа.');buffer+=decoder.decode(result.value,{stream:true});const trimmed=buffer.trim();if(!trimmed)continue;const lines=trimmed.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);for(const line of lines){try{return JSON.parse(line);}catch(e){}}try{return JSON.parse(trimmed);}catch(e){if(buffer.length>4096)throw new Error('Ответ слишком большой или не является JSON.');}}}finally{clearTimeout(timer);}}
-async function syncDevice(){if(!serialPort||!serialPort.readable||!serialPort.writable){notify('Сначала подключи устройство.');return;}if(serialBusy)return;serialBusy=true;$('serialButton').disabled=true;$('syncAgain').disabled=true;try{serialWriter=serialPort.writable.getWriter();await serialWriter.write(new TextEncoder().encode('SYNC\n'));serialLog('[TX] SYNC');serialWriter.releaseLock();serialWriter=null;serialReader=serialPort.readable.getReader();const data=await readJsonResponse(serialReader);if(!data||!Number.isFinite(Number(data.steps))||!Number.isFinite(Number(data.sparks)))throw new Error('Неверный JSON. Ожидаются числовые поля steps и sparks.');$('deviceSteps').textContent=Number(data.steps).toLocaleString('ru-RU');$('deviceSparks').textContent=Number(data.sparks).toLocaleString('ru-RU');state.steps=Number(data.steps);state.energy=Number(data.sparks);save();serialLog('[RX] '+JSON.stringify(data));addActivity('Синхронизация завершена',data.steps+' шагов · '+data.sparks+' искр','⌘');render();notify('Данные Cardputer получены и сохранены в профиль.');}catch(err){serialLog('[ERROR] '+err.message);notify(err.message);}finally{if(serialReader){try{await serialReader.cancel();}catch(e){}try{serialReader.releaseLock();}catch(e){}serialReader=null;}if(serialWriter){try{serialWriter.releaseLock();}catch(e){}serialWriter=null;}serialBusy=false;$('serialButton').disabled=false;$('syncAgain').disabled=!serialPort;}}
-async function connectSerial(){if(!('serial' in navigator)){notify('Web Serial не поддерживается этим браузером. Открой сайт в Chrome или Edge.');serialLog('[ERROR] navigator.serial недоступен');return;}try{$('serialButton').disabled=true;serialLog('[SYSTEM] Запрос доступа к Serial-порту…');serialPort=await navigator.serial.requestPort();await serialPort.open({baudRate:115200});setSerialUI(true);serialLog('[SYSTEM] Порт открыт: 115200 бод');await syncDevice();}catch(err){serialLog('[ERROR] '+(err.message||String(err)));notify(err.name==='NotFoundError'?'Порт не выбран.':('Не удалось подключиться: '+err.message));if(serialPort&&!serialPort.readable){try{await serialPort.close();}catch(e){}serialPort=null;setSerialUI(false);}}finally{$('serialButton').disabled=false;}}
+function demoTransfer(value){const [kind,id]=value.split(':');const record=kind==='pet'?state.pets.find(p=>p.id===id):state.items.find(i=>i.id===id);if(!record){notify('Item not found. Refresh the page.');return;}notify(record.name+' selected. Actual item transfer is not implemented yet.');transfer=null;render();}
+$('sparkButton').addEventListener('click',()=>{state.energy++;state.totalXp+=5;const p=state.pets.find(x=>x.id===state.selected)||state.pets[0];if(p){p.xp+=5;if(p.xp>=100){p.level++;p.xp-=100;addActivity(p.name+' повысил уровень','Level '+p.level+' reached.','⬆');}else addActivity('Spark collected','+5 XP для профиля.','✦');}save();render();});
+$('feedPet').addEventListener('click',()=>{if(state.energy<3){notify('Collect '+(3-state.energy)+' more sparks.');return;}const p=state.pets.find(x=>x.id===state.selected)||state.pets[0];if(!p){notify('Сначала выбери pets.');return;}state.energy-=3;p.xp+=15;state.totalXp+=10;if(p.xp>=100){p.level++;p.xp-=100;}addActivity(p.name+' получил энергию','Pet received 15 XP.','⚡');save();render();notify(p.name+' received energy!');});
+async function readJsonResponse(reader,timeoutMs=12000){const decoder=new TextDecoder();let buffer='';let timer;try{while(true){const result=await Promise.race([reader.read(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Timeout: the device did not respond within 12 seconds.')),timeoutMs);})]);clearTimeout(timer);if(result.done)throw new Error('Port closed before a response was received.');buffer+=decoder.decode(result.value,{stream:true});const trimmed=buffer.trim();if(!trimmed)continue;const lines=trimmed.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);for(const line of lines){try{return JSON.parse(line);}catch(e){}}try{return JSON.parse(trimmed);}catch(e){if(buffer.length>4096)throw new Error('Response is too large or is not valid JSON.');}}}finally{clearTimeout(timer);}}
+async function syncDevice(){if(!serialPort||!serialPort.readable||!serialPort.writable){notify('Connect a device first.');return;}if(serialBusy)return;serialBusy=true;$('serialButton').disabled=true;$('syncAgain').disabled=true;try{serialWriter=serialPort.writable.getWriter();await serialWriter.write(new TextEncoder().encode('SYNC\n'));serialLog('[TX] SYNC');serialWriter.releaseLock();serialWriter=null;serialReader=serialPort.readable.getReader();const data=await readJsonResponse(serialReader);if(!data||!Number.isFinite(Number(data.steps))||!Number.isFinite(Number(data.sparks)))throw new Error('Invalid JSON. Numeric steps and sparks fields are required.');$('deviceSteps').textContent=Number(data.steps).toLocaleString('en-US');$('deviceSparks').textContent=Number(data.sparks).toLocaleString('en-US');state.steps=Number(data.steps);state.energy=Number(data.sparks);save();serialLog('[RX] '+JSON.stringify(data));addActivity('Синхронизация завершена',data.steps+' шагов · '+data.sparks+' искр','⌘');render();notify('Cardputer data received and saved to this profile.');}catch(err){serialLog('[ERROR] '+err.message);notify(err.message);}finally{if(serialReader){try{await serialReader.cancel();}catch(e){}try{serialReader.releaseLock();}catch(e){}serialReader=null;}if(serialWriter){try{serialWriter.releaseLock();}catch(e){}serialWriter=null;}serialBusy=false;$('serialButton').disabled=false;$('syncAgain').disabled=!serialPort;}}
+async function connectSerial(){if(!('serial' in navigator)){notify('Web Serial is not supported by this browser. Try Chrome or Edge.');serialLog('[ERROR] navigator.serial недоступен');return;}try{$('serialButton').disabled=true;serialLog('[SYSTEM] Запрос доступа к Serial-порту…');serialPort=await navigator.serial.requestPort();await serialPort.open({baudRate:115200});setSerialUI(true);serialLog('[SYSTEM] Порт открыт: 115200 baud');await syncDevice();}catch(err){serialLog('[ERROR] '+(err.message||String(err)));notify(err.name==='NotFoundError'?'No port selected.':('Connection failed: '+err.message));if(serialPort&&!serialPort.readable){try{await serialPort.close();}catch(e){}serialPort=null;setSerialUI(false);}}finally{$('serialButton').disabled=false;}}
 async function disconnectSerial(){if(!serialPort)return;try{if(serialReader){await serialReader.cancel();serialReader.releaseLock();serialReader=null;}if(serialWriter){serialWriter.releaseLock();serialWriter=null;}await serialPort.close();serialLog('[SYSTEM] Порт закрыт.');}catch(err){serialLog('[ERROR] '+err.message);}serialPort=null;setSerialUI(false);}
 
 // Локальные профили: каждый профиль имеет отдельное хранилище в этом браузере.
 $('profileSelect').addEventListener('change',e=>switchProfile(e.target.value));
 $('newProfile').addEventListener('click',()=>{
- const name=(prompt('Название нового профиля (например, Player 2):')||'').trim().slice(0,24);
+ const name=(prompt('Name this profile (for example, Player 2):')||'').trim().slice(0,24);
  if(!name)return;
  const id='profile-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
  profiles.push({id,name,created:Date.now()});localStorage.setItem('cardwalker-profiles',JSON.stringify(profiles));
- localStorage.setItem(profileKey(id),JSON.stringify(clone(defaults)));activeProfileId=id;loadActiveProfile();render();notify('Создан профиль «'+name+'».');
+ localStorage.setItem(profileKey(id),JSON.stringify(clone(defaults)));activeProfileId=id;loadActiveProfile();render();notify('Created profile “'+name+'”.');
 });
 $('deleteProfile').addEventListener('click',()=>{
- if(profiles.length<=1){notify('Нельзя удалить последний профиль.');return;}
- const p=profiles.find(x=>x.id===activeProfileId);if(!p||!confirm('Удалить профиль «'+p.name+'» вместе со всем его прогрессом?'))return;
+ if(profiles.length<=1){notify('You cannot delete the last profile.');return;}
+ const p=profiles.find(x=>x.id===activeProfileId);if(!p||!confirm('Delete profile “'+p.name+'” and all its progress?'))return;
  localStorage.removeItem(profileKey(activeProfileId));profiles=profiles.filter(x=>x.id!==activeProfileId);activeProfileId=profiles[0].id;
- localStorage.setItem('cardwalker-profiles',JSON.stringify(profiles));loadActiveProfile();render();notify('Профиль удалён.');
+ localStorage.setItem('cardwalker-profiles',JSON.stringify(profiles));loadActiveProfile();render();notify('Profile deleted.');
 });
 $('serialButton').addEventListener('click',connectSerial);$('syncAgain').addEventListener('click',syncDevice);$('disconnectButton').addEventListener('click',disconnectSerial);
 if('serial' in navigator){navigator.serial.addEventListener('disconnect',event=>{if(serialPort===event.target){serialPort=null;setSerialUI(false);serialLog('[SYSTEM] Устройство отключено.');}});}
-function tick(){$('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}tick();setInterval(tick,30000);setSerialUI(false);render();
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}tick();setInterval(tick,30000);setSerialUI(false);render();
 </script>
 </body>
 </html>
