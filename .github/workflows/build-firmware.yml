@@ -1,0 +1,30 @@
+name: Build CARDwalker firmware
+
+on:
+  push:
+    paths:
+      - "firmware/**"
+      - "platformio.ini"
+      - ".github/workflows/build-firmware.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build Cardputer ADV firmware
+        run: pio run -e cardputer-adv
+      - name: Upload firmware binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: CARDwalker-ADV-firmware
+          path: .pio/build/cardputer-adv/firmware.bin
+          if-no-files-found: error
