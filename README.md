@@ -98,7 +98,7 @@ If the device does not respond, the app reports a timeout. It has no way to gues
 
 ## Notes
 
-CARDwalker is developed as a personal hobby project. Features may change, bugs are possible, and some parts may behave differently on real hardware than they do in a browser.
+CARDwalker is developed as a personal hobby project that made with AI. Features may change, bugs are possible, and some parts may behave differently on real hardware than they do in a browser.
 
 Issues and practical feedback are welcome. Bug reports are especially useful; compliments are also accepted, but they are harder to debug.
 
