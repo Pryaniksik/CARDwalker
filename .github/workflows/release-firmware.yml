@@ -1,0 +1,31 @@
+name: Build CARDwalker firmware
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build firmware
+        run: pio run -e cardputer-adv
+      - name: Rename firmware
+        run: cp .pio/build/cardputer-adv/firmware.bin CARDwalker-Cardputer-Adv.bin
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: CARDwalker ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            CARDwalker-Cardputer-Adv.bin
