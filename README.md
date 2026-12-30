@@ -38,7 +38,7 @@ Step detection is basic and needs real-world testing and calibration. A sensor r
 | Web interface | HTML, CSS, JavaScript |
 | App format | Standalone index.html |
 | Local data | Browser localStorage |
-| Device communication | Web Serial API |
+| Device communication | Web Serial API / local Wi-Fi access point |
 | Hardware | M5Stack Cardputer Adv |
 | Microcontroller | ESP32-S3 |
 | Motion sensor | BMI270 |
@@ -64,7 +64,7 @@ Build the firmware with PlatformIO for the Cardputer Adv environment. When a fir
 
 The current firmware awards one spark for every 100 counted steps. Both the step counter and the overall device integration should be treated as experimental until tested on actual hardware.
 
-## USB serial protocol
+## CARDwalker Direct (local Wi-Fi)\n\nThe Cardputer starts its own temporary Wi-Fi access point at boot. Press **W** on the device to show the connection details. Connect the tablet/phone to the displayed `CARDwalker-XXXX` network (Wi-Fi password: `walkersync`), then open `http://192.168.4.1`. The six-digit device PIN is shown on the Cardputer and is required before restoring statistics to the device. The access point does not provide internet access.\n\nThe local page can display device statistics, download a JSON stats file, and restore `steps` / `sparks` from numeric values. In the web app's Device Manager, **Export stats JSON** creates a backup and **Import device stats JSON** imports a stats file into the active browser profile. To transfer current browser stats to the Cardputer, export from the web app, read the values in the JSON file, and enter them in the local page. To transfer Cardputer stats to the web app, download the stats JSON from the local page and import it in Device Manager. This first Direct release synchronizes steps and sparks only; pets, inventory, and achievements remain browser-local.\n\nThe local AP is intended for direct nearby use. It is not a general-purpose internet router. Keep the PIN private and stop using the hotspot when finished.\n\n## USB serial protocol
 
 The web app opens the selected serial port at **115200 baud** and sends:
 
@@ -92,7 +92,7 @@ If the device does not respond, the app reports a timeout. It has no way to gues
 | Browser-side progress saving | Implemented |
 | Web Serial connection | Implemented |
 | JSON sync protocol | Implemented |
-| Cardputer Adv firmware | Experimental |
+| Cardputer Adv firmware | Experimental; Direct AP implementation added, hardware testing pending |\n| CARDwalker Direct AP | Implemented in source; hardware testing pending |\n| JSON stats import/export | Implemented |
 | BMI270 step counting | Needs real-world calibration |
 | Full hardware testing | Pending |
 
