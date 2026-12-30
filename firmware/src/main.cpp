@@ -29,7 +29,7 @@ static void saveStats() {
 }
 
 static void sendSync() {
-  Serial.printf("{\\"steps\\":%lu,\\"sparks\\":%lu}\\n",
+  Serial.printf("{\"steps\":%lu,\"sparks\":%lu}\n",
                 (unsigned long)stepsCount, (unsigned long)sparksCount);
 }
 
@@ -78,7 +78,6 @@ static void drawDiagnosticsScreen() {
   d.setCursor(8, 108);
   d.setTextColor(armed ? TFT_GREEN : TFT_YELLOW, TFT_BLACK);
   d.printf("DETECTOR: %s", armed ? "ARMED" : "WAIT");
-  d.setTextColor(armed ? TFT_GREEN : TFT_YELLOW, TFT_BLACK);
   d.setCursor(8, 122);
   d.print(imuInitialized ? "IMU: ONLINE | D: BACK" : "IMU: INIT | D: BACK");
 }
@@ -91,7 +90,7 @@ static void drawScreen() {
 static void processSerial() {
   while (Serial.available()) {
     char c = (char)Serial.read();
-    if (c == '\\n' || c == '\\r') {
+    if (c == '\n' || c == '\r') {
       serialLine.trim();
       if (serialLine.equalsIgnoreCase("SYNC")) sendSync();
       serialLine = "";
