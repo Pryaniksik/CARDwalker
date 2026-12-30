@@ -87,10 +87,6 @@ void loop() {
   M5Cardputer.update();
   processSerial();
   updatePedometer();
-  if (M5Cardputer.Keyboard.isChange() && M5Cardputer.Keyboard.isPressed()) {
-    auto keys = M5Cardputer.Keyboard.keys();
-    if (!keys.empty()) drawScreen();
-  }
   if (millis() - lastDrawAt > 1000) {
     lastDrawAt = millis();
     drawScreen();
