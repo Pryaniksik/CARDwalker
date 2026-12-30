@@ -29,7 +29,7 @@
  <div class="sidebottom"><div class="tiny">LOCAL PROFILE</div><p id="accountHint">Прогресс хранится отдельно в этом браузере.</p></div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="eyebrow">YOUR POCKET UNIVERSE / 001</div><h1 id="pageTitle">Добро пожаловать.</h1></div><div class="topright"><div class="chip">◷ <span id="clock">--:--</span> &nbsp; LOCAL TIME</div><button class="btn ghost" id="accountButton" type="button" disabled>Локальный профиль</button></div></header>
+<header class="top"><div><div class="eyebrow">YOUR POCKET UNIVERSE / 001</div><h1 id="pageTitle">Добро пожаловать.</h1></div><div class="topright"><div class="chip">◷ <span id="clock">--:--</span> &nbsp; LOCAL TIME</div><select id="profileSelect" aria-label="Выбрать профиль" style="max-width:145px;background:#141d17;color:#d9e8d9;border:1px solid var(--line);border-radius:9px;padding:9px;font:11px inherit"></select><button class="btn ghost" id="newProfile" type="button">＋</button><button class="btn subtle" id="deleteProfile" type="button" title="Удалить текущий профиль">−</button></div></header>
 <section class="tab active" id="home">
  <div class="hero">
   <div class="heroCard"><div class="heroText"><div class="eyebrow">A SMALL WORLD, BIG ADVENTURES</div><h2>Твой мир.<br>Твои правила.</h2><p>Заботься о существах, собирай предметы и открывай маленькие приключения. CARDwalker растёт вместе с твоей коллекцией.</p><button class="btn" data-go="pets">Открыть коллекцию ↗</button></div></div>
@@ -74,10 +74,38 @@ const defaults={
  energy:0,totalXp:240,selected:'moss',activity:[{icon:'✦',title:'CARDwalker запущен',desc:'Твой карманный мир готов к исследованию.'},{icon:'◈',title:'Коллекция открыта',desc:'Три существа ждут приключений.'}]
 };
 const clone=x=>JSON.parse(JSON.stringify(x));
-let state=clone(defaults),transfer=null,toastTimer=0,serialPort=null,serialReader=null,serialWriter=null,serialBusy=false;
-try{const saved=localStorage.getItem('cardwalker-v2');if(saved){const parsed=JSON.parse(saved);if(parsed&&Array.isArray(parsed.pets)&&Array.isArray(parsed.items))state={...state,...parsed};}}catch(e){console.warn('Local save unavailable',e);}
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem('cardwalker-v2',JSON.stringify(state));}catch(e){console.warn('Could not save local state',e);}}
+let profiles=[],activeProfileId='',state=clone(defaults),transfer=null,toastTimer=0,serialPort=null,serialReader=null,serialWriter=null,serialBusy=false;
+function profileKey(id){return 'cardwalker-profile:'+id;}
+function loadProfileList(){
+ try{profiles=JSON.parse(localStorage.getItem('cardwalker-profiles')||'[]');if(!Array.isArray(profiles))profiles=[];}catch(e){profiles=[];}
+ if(!profiles.length){
+  let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cardwalker-v2')||'null');}catch(e){}
+  const id='profile-'+Date.now().toString(36);
+  profiles=[{id,name:'Основной профиль',created:Date.now()}];
+  try{localStorage.setItem(profileKey(id),JSON.stringify(legacy&&Array.isArray(legacy.pets)&&Array.isArray(legacy.items)?{...clone(defaults),...legacy}:clone(defaults)));}catch(e){}
+  localStorage.setItem('cardwalker-profiles',JSON.stringify(profiles));
+ }
+ activeProfileId=localStorage.getItem('cardwalker-active-profile')||profiles[0].id;
+ if(!profiles.some(p=>p.id===activeProfileId))activeProfileId=profiles[0].id;
+ loadActiveProfile();
+}
+function loadActiveProfile(){
+ const p=profiles.find(x=>x.id===activeProfileId)||profiles[0];activeProfileId=p.id;
+ try{const saved=JSON.parse(localStorage.getItem(profileKey(activeProfileId))||'null');state=saved&&Array.isArray(saved.pets)&&Array.isArray(saved.items)?{...clone(defaults),...saved}:clone(defaults);}catch(e){state=clone(defaults);}
+ localStorage.setItem('cardwalker-active-profile',activeProfileId);transfer=null;renderProfileControls();
+}
+function save(){try{localStorage.setItem(profileKey(activeProfileId),JSON.stringify(state));}catch(e){console.warn('Could not save local state',e);notify('Не удалось сохранить: память браузера заполнена.');}}
+function renderProfileControls(){
+ const sel=$('profileSelect');if(!sel)return;
+ sel.innerHTML=profiles.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</option>').join('');
+ sel.value=activeProfileId;$('deleteProfile').disabled=profiles.length<=1;
+}
+function switchProfile(id){
+ if(!profiles.some(p=>p.id===id)||id===activeProfileId)return;
+ save();activeProfileId=id;loadActiveProfile();render();notify('Открыт профиль «'+profiles.find(p=>p.id===id).name+'».');
+}
+loadProfileList();
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function notify(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
 function serialLog(message){const el=$('serialLog');el.textContent+='\n'+message;el.scrollTop=el.scrollHeight;}
@@ -108,8 +136,21 @@ async function syncDevice(){if(!serialPort||!serialPort.readable||!serialPort.wr
 async function connectSerial(){if(!('serial' in navigator)){notify('Web Serial не поддерживается этим браузером. Открой сайт в Chrome или Edge.');serialLog('[ERROR] navigator.serial недоступен');return;}try{$('serialButton').disabled=true;serialLog('[SYSTEM] Запрос доступа к Serial-порту…');serialPort=await navigator.serial.requestPort();await serialPort.open({baudRate:115200});setSerialUI(true);serialLog('[SYSTEM] Порт открыт: 115200 бод');await syncDevice();}catch(err){serialLog('[ERROR] '+(err.message||String(err)));notify(err.name==='NotFoundError'?'Порт не выбран.':('Не удалось подключиться: '+err.message));if(serialPort&&!serialPort.readable){try{await serialPort.close();}catch(e){}serialPort=null;setSerialUI(false);}}finally{$('serialButton').disabled=false;}}
 async function disconnectSerial(){if(!serialPort)return;try{if(serialReader){await serialReader.cancel();serialReader.releaseLock();serialReader=null;}if(serialWriter){serialWriter.releaseLock();serialWriter=null;}await serialPort.close();serialLog('[SYSTEM] Порт закрыт.');}catch(err){serialLog('[ERROR] '+err.message);}serialPort=null;setSerialUI(false);}
 
-// Локальный профиль: данные сохраняются в localStorage этого браузера.
-$('accountButton').title='Данные не отправляются на сервер и доступны только в этом браузере.';
+// Локальные профили: каждый профиль имеет отдельное хранилище в этом браузере.
+$('profileSelect').addEventListener('change',e=>switchProfile(e.target.value));
+$('newProfile').addEventListener('click',()=>{
+ const name=(prompt('Название нового профиля (например, Player 2):')||'').trim().slice(0,24);
+ if(!name)return;
+ const id='profile-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+ profiles.push({id,name,created:Date.now()});localStorage.setItem('cardwalker-profiles',JSON.stringify(profiles));
+ localStorage.setItem(profileKey(id),JSON.stringify(clone(defaults)));activeProfileId=id;loadActiveProfile();render();notify('Создан профиль «'+name+'».');
+});
+$('deleteProfile').addEventListener('click',()=>{
+ if(profiles.length<=1){notify('Нельзя удалить последний профиль.');return;}
+ const p=profiles.find(x=>x.id===activeProfileId);if(!p||!confirm('Удалить профиль «'+p.name+'» вместе со всем его прогрессом?'))return;
+ localStorage.removeItem(profileKey(activeProfileId));profiles=profiles.filter(x=>x.id!==activeProfileId);activeProfileId=profiles[0].id;
+ localStorage.setItem('cardwalker-profiles',JSON.stringify(profiles));loadActiveProfile();render();notify('Профиль удалён.');
+});
 $('serialButton').addEventListener('click',connectSerial);$('syncAgain').addEventListener('click',syncDevice);$('disconnectButton').addEventListener('click',disconnectSerial);
 if('serial' in navigator){navigator.serial.addEventListener('disconnect',event=>{if(serialPort===event.target){serialPort=null;setSerialUI(false);serialLog('[SYSTEM] Устройство отключено.');}});}
 function tick(){$('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}tick();setInterval(tick,30000);setSerialUI(false);render();
