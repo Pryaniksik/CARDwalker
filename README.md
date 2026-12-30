@@ -1,13 +1,6 @@
 
 # CARDwalker
 
-[![Hardware](https://shields.io)](https://m5stack.com)
-[![Web App](https://shields.io)](https://vercel.app)
-[![Latest Release](https://shields.io)](https://github.com)
-[![Build Status](https://shields.io)](https://github.com)
-[![Web Serial](https://shields.io)](https://vercel.app)
-[![Built with AI](https://shields.io)](https://github.com)
-
 ### A small Pokewalker-inspired project for the M5Stack Cardputer Adv.
 
 CARDwalker is a pocket-sized companion project that connects a browser-based virtual pet experience with the M5Stack Cardputer Adv. It includes pets, an inventory, a small arcade game, local profiles, and an experimental USB serial connection to the device.
