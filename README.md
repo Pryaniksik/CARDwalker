@@ -1,4 +1,4 @@
-.
+
 # CARDwalker
 
 ### A small Pokewalker-inspired project for the M5Stack Cardputer Adv.
